@@ -21,6 +21,7 @@ site's header, menu and sign-in. **No database changes.**
 - `scripts/move-to-folder.sh` moves a running install (behind Caddy, with backup and undo) from its own
   hostname into a folder of another one; the old hostname is no longer used
 - `scripts/moved-page.sh` puts a "this page has moved" notice, with a link, on the old hostname
+- Security update: `cross-spawn` 7.1 or later (fixes a command-injection advisory)
 
 ## 0.3.0
 

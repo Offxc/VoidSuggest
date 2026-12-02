@@ -20,3 +20,6 @@ onlyBuiltDependencies:
 # take the patched release anyway so the dependency audit stays clean.
 overrides:
   effect: ">=3.22.1 <4"
+  # cross-spawn before 7.1.0 has a published command-injection advisory (Windows
+  # only; it reaches the image through Prisma's command-line tools).
+  cross-spawn: ">=7.1.0 <8"
