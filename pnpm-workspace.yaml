@@ -23,3 +23,6 @@ overrides:
   # cross-spawn before 7.1.0 has a published command-injection advisory (Windows
   # only; it reaches the image through Prisma's command-line tools).
   cross-spawn: ">=7.1.0 <8"
+  # minimatch 7 to 11.0.7 has published denial-of-service advisories (reaches us
+  # through the lint tools only).
+  "minimatch@>=7 <11.0.8": ">=11.0.8 <12"

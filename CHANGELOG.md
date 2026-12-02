@@ -22,6 +22,7 @@ site's header, menu and sign-in. **No database changes.**
   hostname into a folder of another one; the old hostname is no longer used
 - `scripts/moved-page.sh` puts a "this page has moved" notice, with a link, on the old hostname
 - Security update: `cross-spawn` 7.1 or later (fixes a command-injection advisory)
+- Security update: `minimatch` 11.0.8 or later, used by the lint tools (fixes denial-of-service advisories)
 
 ## 0.3.0
 
