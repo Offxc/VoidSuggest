@@ -8,25 +8,22 @@ import { removeVotesForUser } from "./votes";
 /**
  * Decides whether a Discord account may sign in, and records the sign-in.
  *
- * Who gets in:
- *  - the owner, always;
- *  - the very first account on a fresh install, which becomes the owner
- *    (unless OWNER_DISCORD_ID is set, in which case only that account can);
- *  - anyone holding the configured Member role in the Discord server.
- * Everyone else is refused before any session or user record is created.
+ * Anyone with a Discord account may sign in (the main site uses the same sign-in
+ * for its store), except someone the owner has blocked. Signing in gives no
+ * rights by itself: suggesting, voting and commenting still need the Member
+ * role (see eligibility.ts). The very first account on a fresh install becomes
+ * the owner (unless OWNER_DISCORD_ID is set, in which case only that account can).
  */
 
-export type SignInResult =
-  | { ok: true; user: User; claimedOwnership: boolean }
-  | { ok: false; reason: "not_member" | "blocked" };
+export type SignInResult = { ok: true; user: User; claimedOwnership: boolean } | { ok: false; reason: "blocked" };
 
 export async function signInWithDiscordId(discordId: string): Promise<SignInResult> {
   const env = getEnv();
   const settings = await getSettings();
   const member = await fetchGuildMember(discordId);
   const isMember = holdsMemberRole(member, settings);
-  // Fetched up front, outside the transaction: only used for an owner who
-  // isn't in the server, where there is no member record to read a name from.
+  // Fetched up front, outside the transaction: for someone who isn't in the
+  // server, where there is no member record to read a name from.
   const fallbackProfile = member ? null : await fetchUserProfile(discordId).catch(() => null);
 
   // Two attempts: if two first-ever sign-ins race for ownership, the loser
@@ -41,29 +38,26 @@ export async function signInWithDiscordId(discordId: string): Promise<SignInResu
         const mayClaim = attempt === 0 && !ownerExists && (!env.OWNER_DISCORD_ID || env.OWNER_DISCORD_ID === discordId);
         const isOwner = Boolean(existing?.isOwner) || mayClaim;
 
-        if (!isOwner && !isMember) {
-          // Someone who used to be a member and no longer is: record that, and
-          // withdraw their votes if the owner wants that.
-          if (existing) {
-            const wasMember = existing.isMember;
-            await tx.user.update({
-              where: { id: existing.id },
-              data: { isMember: false, lastSyncedAt: new Date() },
-            });
-            if (wasMember && settings.removeVotesOnLeave) await removeVotesForUser(tx, existing.id, { onlyOpen: true });
-          }
-          return { ok: false, reason: "not_member" };
-        }
-
         const identity = member ?? fallbackProfile;
         if (!identity) throw new DiscordError("Could not read your Discord account", 502);
-        const columns = identityColumns(identity, settings);
+        const columns = member
+          ? identityColumns(member, settings)
+          : {
+              ...identityColumns(identity, settings),
+              joinedGuildAt: null,
+              // Someone who used to be in the server is recorded as having left it.
+              leftGuildAt: existing?.joinedGuildAt ? (existing.leftGuildAt ?? new Date()) : null,
+            };
 
         if (existing) {
           const user = await tx.user.update({
             where: { id: existing.id },
             data: { ...columns, lastLoginAt: new Date() },
           });
+          // Someone who has just lost the Member role gives up their open votes, if the owner wants that.
+          if (existing.isMember && !isMember && !isOwner && settings.removeVotesOnLeave) {
+            await removeVotesForUser(tx, existing.id, { onlyOpen: true });
+          }
           return { ok: true, user, claimedOwnership: false };
         }
         const user = await tx.user.create({

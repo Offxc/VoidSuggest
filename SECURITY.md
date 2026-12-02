@@ -105,8 +105,10 @@ tests in `tests/`.
 
 - Discord OAuth with a random `state`, **PKCE**, an exact redirect URI, and the post-sign-in
   destination restricted to same-site paths (no open redirect). All tested.
-- Whether someone may sign in is decided on the server from their Member role at that moment.
-  Refused sign-ins create no account and no session.
+- Anyone with a Discord account may sign in (except people the owner has blocked), and signing in
+  grants nothing by itself: submitting, voting and commenting are decided on the server from the
+  Member role on every request (tested for every route). `GET /api/me` tells a page on the same
+  address who is signed in; it sends no cross-origin headers, so other sites cannot read it.
 - The first-owner claim is atomic (a database index), so simultaneous first sign-ins produce exactly
   one owner (tested). `OWNER_DISCORD_ID` can restrict who may claim it.
 - Sessions last 14 days. Blocking someone, or signing out, **ends every session for that account at

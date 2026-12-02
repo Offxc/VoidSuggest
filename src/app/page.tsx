@@ -134,7 +134,7 @@ export default async function BoardPage({ searchParams }: { searchParams: Promis
         ) : (
           <div className="s-list">
             {board.items.map((item) => (
-              <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} hideStatus />
+              <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} inviteUrl={site.discordInviteUrl} hideStatus />
             ))}
           </div>
         )}

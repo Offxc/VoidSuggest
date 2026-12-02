@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "@/shared/base";
+
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import type { Approval, CommentsModeDto, StatusDto } from "@/shared/types";
@@ -145,7 +147,7 @@ export function OwnerControls({ publicId, approval, statusId, statuses, comments
       )}
 
       <div className="row">
-        <a className="btn btn-ghost btn-sm" href={`/s/${publicId}/edit`}>
+        <a className="btn btn-ghost btn-sm" href={withBase(`/s/${publicId}/edit`)}>
           Edit
         </a>
         <ActionButton

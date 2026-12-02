@@ -14,6 +14,9 @@ RUN pnpm install --frozen-lockfile
 
 # ── build: compile the app into Next's standalone output.
 FROM base AS build
+# The folder the app is served from comes from SITE_URL and is fixed at build time (next.config.ts).
+ARG SITE_URL
+ENV SITE_URL=$SITE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm exec prisma generate && pnpm build
@@ -41,5 +44,5 @@ RUN node -e "require('sharp')({create:{width:2,height:2,channels:3,background:'#
 USER app
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1
+  CMD node -e "const p=new URL(process.env.SITE_URL).pathname.replace(/\/+$/,'');fetch('http://127.0.0.1:3000'+p+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "server.js"]

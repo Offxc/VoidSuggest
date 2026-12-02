@@ -15,7 +15,8 @@
 ---
 
 Anyone can read the board without signing in. People with a particular role in your Discord server
-can sign in to suggest ideas, vote and comment. You review every suggestion before it goes public,
+can suggest ideas, vote and comment (anyone with Discord can sign in; without the role they are asked
+to join). You review every suggestion before it goes public,
 then move the ones you take on through lists such as Planned, In Progress and Completed.
 
 ## How it works
@@ -112,7 +113,7 @@ your reverse proxy at it. The database is never published.
 Open the site and sign in with Discord. **The first account to sign in becomes the owner**, so do
 this before you share the address. (To lock this down, set `OWNER_DISCORD_ID` and only that account can claim it.)
 
-Then open **Admin → Settings** and choose which Discord role counts as "Member". Until you do, only you can sign in.
+Then open **Admin → Settings** and choose which Discord role counts as "Member". Until you do, only you can take part.
 
 ### Branding
 
@@ -152,6 +153,15 @@ the channel's topic as well.
 If the site sits behind a proxy or CDN with bot protection, allow `POST /api/discord/interactions`
 through it; Discord has to be able to reach that one address. Posts show their stage, and the Vote button
 becomes a disabled "Voting closed" in the stages where you've turned voting off.
+
+### Serving it from a folder of another site
+
+Set `SITE_URL` to the folder, for example `https://example.com/suggestions`, and rebuild. The folder is part
+of the build. Pages then wear the surrounding site's header and footer: its logo from
+`/assets/img/logo-180.png` and its menu from `window.VOID_CONFIG.nav` in `/assets/js/config.js`, both on
+the same address. The Discord redirect and interactions addresses include the folder.
+`scripts/move-to-folder.sh <old-host> <new-url>` moves a running install behind Caddy from its own hostname
+into a folder of another one (point that hostname at the server first); it backs up first and can be undone.
 
 ### Reverse proxy
 

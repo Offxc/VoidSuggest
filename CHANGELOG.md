@@ -4,6 +4,24 @@ The version is in `package.json` and shown in the site footer. Bump it with ever
 for a fix, a minor for a feature or visible change. A change to the database schema ships with a
 migration and is called out here.
 
+## 0.4.0
+
+The board can now be part of a bigger site: served from a folder (such as `/suggestions`) with that
+site's header, menu and sign-in. **No database changes.**
+
+- The folder comes from `SITE_URL` and is built into the app, so run `docker compose build` after changing it
+- Served from a folder, pages use the surrounding site's header, footer and starry background, with its
+  menu read from `/assets/js/config.js`, and the board's own pages as a second row of tabs
+- Anyone with a Discord account can now sign in (so the rest of the site can use the same sign-in); only
+  people with the Member role can suggest, vote and comment. Someone without it is asked to join the server,
+  with an "I've joined" button
+- New read-only `GET /api/me` (who is signed in) and `POST /api/me/refresh`
+- Sign-in can return to any page on the same address
+- Discord posts and webhook messages use the new address; existing posts are edited in place
+- `scripts/move-to-folder.sh` moves a running install (behind Caddy, with backup and undo) from its own
+  hostname into a folder of another one; the old hostname is no longer used
+- `scripts/moved-page.sh` puts a "this page has moved" notice, with a link, on the old hostname
+
 ## 0.3.0
 
 Adds image uploads. **The database schema changes** (a new migration, applied automatically before the

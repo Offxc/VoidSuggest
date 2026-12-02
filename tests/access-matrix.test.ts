@@ -49,7 +49,7 @@ describe("route inventory", () => {
   it("builds every handler with defineApi, so each one declares who may call it", () => {
     for (const r of routes) {
       expect(r.handler.meta, `${r.method} ${r.urlPath} is not built with defineApi`).toBeDefined();
-      expect(["public", "member", "owner", "discord"]).toContain(r.handler.meta.auth);
+      expect(["public", "user", "member", "owner", "discord"]).toContain(r.handler.meta.auth);
     }
   });
 
@@ -67,6 +67,8 @@ describe("route inventory", () => {
       "GET /api/health",
       // Pictures on approved suggestions are public; the route itself hides the rest (tested in images.test.ts).
       "GET /api/images/x",
+      // Who is signed in, for the main site's header and cart: answers "nobody" without a session.
+      "GET /api/me",
       "GET /api/suggestions/similar",
       "POST /api/auth/logout",
     ]);
@@ -99,6 +101,10 @@ describe("who gets through", () => {
       const res = await call(r.handler, { method: r.method, path: r.urlPath, params: PARAMS, user: member, body: r.method === "GET" ? undefined : {} });
       expect(res.status, `${r.method} ${r.urlPath}`).toBe(403);
     }
+  });
+
+  it("lets a signed-in person without the Member role use only the one route meant for them", async () => {
+    expect(routes.filter((x) => x.handler.meta.auth === "user").map((r) => `${r.method} ${r.urlPath}`)).toEqual(["POST /api/me/refresh"]);
   });
 
   it("turns away signed-in people without the Member role from every member route", async () => {

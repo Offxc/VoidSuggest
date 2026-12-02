@@ -106,7 +106,8 @@ function suggestButton(siteOrigin: string) {
 
 /** The line the owner can put in the channel's topic, so the channel itself says where to send ideas. */
 export function suggestedTopic(siteOrigin: string): string {
-  return `Suggest an idea at ${new URL(siteOrigin).host}. Vote with the button under each post.`;
+  const url = new URL(siteOrigin);
+  return `Suggest an idea at ${url.host}${url.pathname.replace(/\/+$/, "")}. Vote with the button under each post.`;
 }
 
 /** The custom ids on the buttons. Parsed back by the interactions handler. */

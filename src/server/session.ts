@@ -66,6 +66,8 @@ export interface OAuthState {
   state: string;
   verifier: string;
   returnTo: string;
+  /** Set when sign-in started on another part of the same site (the main site): the page to go back to. */
+  back?: string;
 }
 
 export async function signOAuthState(value: OAuthState): Promise<string> {
@@ -85,9 +87,9 @@ export async function verifyOAuthState(token: string): Promise<OAuthState | null
       audience: "oauth",
       algorithms: ["HS256"],
     });
-    const { state, verifier, returnTo } = payload as Record<string, unknown>;
+    const { state, verifier, returnTo, back } = payload as Record<string, unknown>;
     if (typeof state !== "string" || typeof verifier !== "string" || typeof returnTo !== "string") return null;
-    return { state, verifier, returnTo };
+    return { state, verifier, returnTo, ...(typeof back === "string" ? { back } : {}) };
   } catch {
     return null;
   }
@@ -103,6 +105,17 @@ export function safeReturnTo(value: string | null | undefined): string {
   // Control characters and encoded tricks.
   if (/[\u0000-\u001F\u007F]/.test(value)) return "/";
   if (value.startsWith("/api/")) return "/";
+  return value;
+}
+
+/**
+ * A page elsewhere on the same address (the main site, for example "/store/") to return to after
+ * signing in. Only a plain path is accepted, so this cannot send anyone to another site.
+ */
+export function safeBack(value: string | null | undefined): string | null {
+  if (!value || value.length > 300) return null;
+  if (!/^\/(?!\/)/.test(value) || value.includes("\\")) return null;
+  if (/[\u0000-\u001F\u007F]/.test(value)) return null;
   return value;
 }
 

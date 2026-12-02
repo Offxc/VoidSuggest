@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "../shared/base";
+
 /**
  * Small fetch wrapper for the browser. Always JSON, always same-origin
  * (the browser adds the Origin header the server checks), and errors come
@@ -24,7 +26,7 @@ export function apiUpload<T = unknown>(url: string, file: File): Promise<ApiResu
 
 async function send<T>(method: string, url: string, headers: Record<string, string> | undefined, body: BodyInit | undefined): Promise<ApiResult<T>> {
   try {
-    const res = await fetch(url, { method, headers, body, credentials: "same-origin" });
+    const res = await fetch(withBase(url), { method, headers, body, credentials: "same-origin" });
     const json = (await res.json().catch(() => null)) as { error?: { message?: string; details?: unknown } } | T | null;
     if (res.ok) return { ok: true, status: res.status, data: json as T, message: null, fieldErrors: null };
     const error = (json as { error?: { message?: string; details?: unknown } } | null)?.error;

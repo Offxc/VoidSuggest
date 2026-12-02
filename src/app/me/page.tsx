@@ -84,7 +84,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
           ) : (
             <div className="s-list">
               {mine.map((item) => (
-                <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} showApproval />
+                <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} inviteUrl={site.discordInviteUrl} showApproval />
               ))}
             </div>
           )
@@ -104,7 +104,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
               ) : (
                 <div className="s-list">
                   {votes.occupying.map((item) => (
-                    <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} />
+                    <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} inviteUrl={site.discordInviteUrl} />
                   ))}
                 </div>
               )}
@@ -117,7 +117,7 @@ export default async function MePage({ searchParams }: { searchParams: Promise<{
                 <p className="muted">Voting has closed on these. Your vote still counts for them, but it no longer uses up one of yours.</p>
                 <div className="s-list">
                   {votes.settled.map((item) => (
-                    <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} />
+                    <SuggestionCard key={item.publicId} item={item} viewer={viewer} loginHref={loginHref} inviteUrl={site.discordInviteUrl} />
                   ))}
                 </div>
               </section>

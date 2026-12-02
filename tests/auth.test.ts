@@ -44,13 +44,12 @@ beforeEach(async () => {
 });
 
 describe("who can sign in", () => {
-  it("makes the very first account the owner, even without the Member role; later accounts need the role", async () => {
+  it("makes the very first account the owner; anyone may sign in afterwards, but only the role makes them a member", async () => {
     const first = await signInWithDiscordId(OWNER_ID);
     expect(first).toMatchObject({ ok: true, claimedOwnership: true });
 
     const outsider = await signInWithDiscordId(OUTSIDER_ID);
-    expect(outsider).toEqual({ ok: false, reason: "not_member" });
-    expect(await prisma.user.findUnique({ where: { discordId: OUTSIDER_ID } })).toBeNull();
+    expect(outsider).toMatchObject({ ok: true, claimedOwnership: false, user: { isOwner: false, isMember: false } });
 
     const member = await signInWithDiscordId(MEMBER_ID);
     expect(member).toMatchObject({ ok: true, claimedOwnership: false });
@@ -117,7 +116,7 @@ describe("who can sign in", () => {
     expect((await prisma.suggestion.findUniqueOrThrow({ where: { id: s.id } })).voteCount).toBe(1);
 
     discord.members.get(MEMBER_ID)!.roles = [];
-    expect(await signInWithDiscordId(MEMBER_ID)).toEqual({ ok: false, reason: "not_member" });
+    expect(await signInWithDiscordId(MEMBER_ID)).toMatchObject({ ok: true, user: { isMember: false } });
 
     expect((await prisma.suggestion.findUniqueOrThrow({ where: { id: s.id } })).voteCount).toBe(0);
     expect((await prisma.user.findUniqueOrThrow({ where: { discordId: MEMBER_ID } })).isMember).toBe(false);
@@ -175,15 +174,17 @@ describe("the sign-in round trip", () => {
     expect(discord.requests.filter((r) => r.auth?.startsWith("Bearer")).map((r) => r.url)).toEqual(["/users/@me"]);
   });
 
-  it("turns away people without the Member role before creating any account or session", async () => {
+  it("signs in someone without the Member role (the store uses the same sign-in), but they still cannot take part", async () => {
     await signInWithDiscordId(OWNER_ID);
     const { state, cookie } = await beginLogin();
     const res = await call(callbackGET, { path: `/api/auth/callback?code=code-${OUTSIDER_ID}&state=${state}`, headers: { cookie } });
 
-    expect(res.headers.get("location")).toBe("https://suggest.test/login?error=not_member");
-    expect(res.headers.getSetCookie().some((c) => c.startsWith(sessionCookieName()) && !/Max-Age=0/.test(c))).toBe(false);
-    expect(await prisma.user.findUnique({ where: { discordId: OUTSIDER_ID } })).toBeNull();
-    expect(await prisma.auditLog.count({ where: { action: "auth.signin", outcome: "DENIED" } })).toBe(1);
+    expect(res.headers.get("location")).toBe("https://suggest.test/");
+    const session = res.headers.getSetCookie().find((c) => c.startsWith(sessionCookieName()) && !/Max-Age=0/.test(c))!;
+    const user = (await userFromToken(session.split(";")[0]!.split("=")[1]))!;
+    expect(user).toMatchObject({ discordId: OUTSIDER_ID, isOwner: false, isMember: false });
+    const s = await makeApproved(await makeUser());
+    await expect(castVote(user, s.publicId)).rejects.toMatchObject({ code: "not_member" });
   });
 
   it("rejects a callback with the wrong state, a missing cookie, or someone else's cookie", async () => {

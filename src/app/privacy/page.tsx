@@ -20,8 +20,8 @@ export default async function PrivacyPage() {
         <h3>What is stored</h3>
         <ul>
           <li>
-            When you sign in with Discord, or the first time you vote with a button in Discord: your Discord user ID, your username and display name, your server nickname, your avatar, whether you
-            hold the Member role, and when you joined the server.
+            When you sign in with Discord (from the suggestion board or anywhere else on this website, such as the store), or the first time you vote with a button in Discord: your Discord user ID,
+            your username and display name, your server nickname, your avatar, whether you hold the Member role, and when you joined the server.
           </li>
           <li>What you post: suggestions, comments and votes, with the time you made them.</li>
           <li>

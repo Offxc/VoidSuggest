@@ -29,6 +29,7 @@ export const getViewer = cache(async (): Promise<ViewerDto | null> => {
     avatarUrl: avatarUrl(user),
     isOwner: user.isOwner,
     participationMessage: block?.message ?? null,
+    participationCode: block?.code ?? null,
     unreadNotices: unread,
     budget,
   };

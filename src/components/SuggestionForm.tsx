@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "@/shared/base";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -226,7 +228,7 @@ export function SuggestionForm({ mode, types, tags, maxTags, guidelines, needsAc
           <div className="similar field" role="region" aria-label="Similar suggestions">
             <div className="similar-head">Is it one of these? Vote for it instead of posting a duplicate.</div>
             {shownHits.map((h) => (
-              <a key={h.publicId} href={`/s/${h.publicId}`} target="_blank" rel="noopener noreferrer">
+              <a key={h.publicId} href={withBase(`/s/${h.publicId}`)} target="_blank" rel="noopener noreferrer">
                 <span>{h.title}</span>
                 <span className="dim small">
                   {h.statusName} · {h.voteCount} vote{h.voteCount === 1 ? "" : "s"}

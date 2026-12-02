@@ -10,6 +10,8 @@ interface Props {
   item: SuggestionCardDto;
   viewer: ViewerDto | null;
   loginHref: string;
+  /** For the "Join our Discord" prompt. */
+  inviteUrl?: string | null;
   /** Show the approval state (for "my submissions"). */
   showApproval?: boolean;
   /** Skip the status pill, for lists that are already one status. */
@@ -17,7 +19,7 @@ interface Props {
   children?: React.ReactNode;
 }
 
-export function SuggestionCard({ item, viewer, loginHref, showApproval = false, hideStatus = false, children }: Props) {
+export function SuggestionCard({ item, viewer, loginHref, inviteUrl = null, showApproval = false, hideStatus = false, children }: Props) {
   const approved = item.approval === "APPROVED";
   return (
     <article className="s-card">
@@ -29,6 +31,8 @@ export function SuggestionCard({ item, viewer, loginHref, showApproval = false, 
           open={item.status.votingOpen}
           eligible={viewer !== null && viewer.participationMessage === null}
           signedIn={viewer !== null}
+          needsJoin={viewer?.participationCode === "not_member"}
+          inviteUrl={inviteUrl}
           remaining={viewer?.budget?.remaining ?? null}
           loginHref={loginHref}
         />

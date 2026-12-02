@@ -116,7 +116,7 @@ async function runSync(options: SyncOptions): Promise<void> {
   const settings = await getSettings();
   if (!settings.discordBoardEnabled || !settings.discordChannelId) return;
   const channelId = settings.discordChannelId;
-  const origin = getEnv().siteOrigin;
+  const origin = getEnv().siteBase;
 
   const toPost: Prisma.SuggestionWhereInput[] = [];
   if (options.backfill) {
@@ -375,8 +375,8 @@ export async function boardOverview(actor: User): Promise<BoardOverview> {
     channelId: settings.discordChannelId,
     roadmapChannelId: settings.discordRoadmapChannelId,
     publicKeyConfigured: interactionsConfigured(),
-    interactionsUrl: `${getEnv().siteOrigin}/api/discord/interactions`,
-    suggestedTopic: suggestedTopic(getEnv().siteOrigin),
+    interactionsUrl: `${getEnv().siteBase}/api/discord/interactions`,
+    suggestedTopic: suggestedTopic(getEnv().siteBase),
     openCount,
     postedCount,
     run: { ...run },

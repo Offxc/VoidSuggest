@@ -26,10 +26,11 @@ import { verifyInteraction } from "./signature";
  */
 
 /**
+ * `user` is anyone signed in, with or without the Member role.
  * `discord` is for the one endpoint Discord itself calls. It has no session and
  * no Origin header; instead the request must carry a valid Ed25519 signature.
  */
-export type AuthLevel = "public" | "member" | "owner" | "discord";
+export type AuthLevel = "public" | "user" | "member" | "owner" | "discord";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const MAX_BODY_BYTES = 32 * 1024;
@@ -196,14 +197,14 @@ export function defineApi<A extends AuthLevel, B = undefined, Q = undefined>(
       if (rule && (rule.per ?? "ip") === "ip") enforceRate(rule, `ip:${ip}`, req, null);
 
       let user: User | null = null;
-      if (options.auth === "member" || options.auth === "owner") {
+      if (options.auth === "user" || options.auth === "member" || options.auth === "owner") {
         user = await userFromToken(readCookie(req.headers, sessionCookieName()));
         if (!user) throw unauthorized();
         actor = user;
 
         if (options.auth === "owner") {
           if (!user.isOwner) throw forbidden();
-        } else if (!user.isOwner) {
+        } else if (options.auth === "member" && !user.isOwner) {
           user = actor = await ensureFresh(user);
           const block = participationBlock(user, await getSettings(), { tenure: !options.skipTenure });
           if (block) throw forbidden(block.message, block.code);

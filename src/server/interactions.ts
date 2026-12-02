@@ -121,7 +121,7 @@ async function handleButton(body: Interaction) {
   if (!allowed.allowed) return respond(kind, "You're clicking too quickly. Wait a few seconds and try again.");
 
   const settings = await getSettings();
-  const site = `${env.siteOrigin}/s/${publicId}`;
+  const site = `${env.siteBase}/s/${publicId}`;
   const siteButton: Button = { type: 2, style: 5, label: "Open on the site", url: site };
 
   if (!settings.discordBoardEnabled) {
@@ -186,7 +186,7 @@ async function handleButton(body: Interaction) {
 }
 
 function siteVotesButton(): Button {
-  return { type: 2, style: 5, label: "Manage my votes", url: `${getEnv().siteOrigin}/me` };
+  return { type: 2, style: 5, label: "Manage my votes", url: `${getEnv().siteBase}/me` };
 }
 
 function outOfVotes(budget: VoteBudget): string {

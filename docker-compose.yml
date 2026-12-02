@@ -21,6 +21,8 @@ services:
     build:
       context: .
       target: migrate
+      args:
+        SITE_URL: ${SITE_URL}
     environment:
       DATABASE_URL: postgresql://voidsuggest:${POSTGRES_PASSWORD}@db:5432/voidsuggest
     depends_on:
@@ -34,6 +36,8 @@ services:
     build:
       context: .
       target: runtime
+      args:
+        SITE_URL: ${SITE_URL}
     restart: unless-stopped
     env_file: .env
     environment:

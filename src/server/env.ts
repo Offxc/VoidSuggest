@@ -34,6 +34,10 @@ const schema = z.object({
 export interface Env extends z.infer<typeof schema> {
   isProd: boolean;
   siteOrigin: string;
+  /** The folder the app is served from ("" or e.g. "/suggestions"). */
+  basePath: string;
+  /** Where the app lives: origin plus folder. Every link sent anywhere (Discord, webhooks) starts with this. */
+  siteBase: string;
   redirectUri: string;
   /** Cookies get the Secure flag and the __Host- prefix when the site is served over https. */
   secureCookies: boolean;
@@ -58,11 +62,23 @@ export function getEnv(): Env {
     throw new Error("Invalid environment configuration.\n  - SITE_URL: must use https:// in production");
   }
 
+  const basePath = site.pathname.replace(/\/+$/, "");
+  if (!/^(\/[a-z0-9-]+)*$/.test(basePath)) {
+    throw new Error('Invalid environment configuration.\n  - SITE_URL: the folder may only use lower-case letters, digits and dashes, such as "/suggestions"');
+  }
+  // The folder is baked in when the app is built; a SITE_URL that disagrees would break every link.
+  const builtFor = process.env.NEXT_PUBLIC_BASE_PATH;
+  if (builtFor !== undefined && builtFor !== basePath) {
+    throw new Error(`Invalid environment configuration.\n  - SITE_URL: the app was built for the folder "${builtFor || "/"}". Rebuild it after changing SITE_URL.`);
+  }
+
   cached = {
     ...env,
     isProd: env.NODE_ENV === "production",
     siteOrigin: site.origin,
-    redirectUri: `${site.origin}/api/auth/callback`,
+    basePath,
+    siteBase: `${site.origin}${basePath}`,
+    redirectUri: `${site.origin}${basePath}/api/auth/callback`,
     secureCookies: site.protocol === "https:",
   };
   return cached;

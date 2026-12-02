@@ -6,8 +6,10 @@ import "@fontsource/inter/latin-ext-400.css";
 import "@fontsource/inter/latin-ext-600.css";
 import "@fontsource/jersey-10/latin-400.css";
 import "./globals.css";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
+import { MainFooter, MainHeader, Starfield } from "@/components/MainShell";
+import { SectionTabs } from "@/components/SectionTabs";
+import { withBase } from "@/shared/base";
+import { headers } from "next/headers";
 import { toSite } from "@/server/dto";
 import { getViewer } from "@/server/current";
 import { getEnv } from "@/server/env";
@@ -31,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: settings.siteName,
       title: settings.siteName,
       description,
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: settings.siteName }],
+      images: [{ url: withBase("/og.png"), width: 1200, height: 630, alt: settings.siteName }],
     },
     twitter: { card: "summary_large_image" },
   };
@@ -45,17 +47,22 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [settings, viewer] = await Promise.all([getSettings(), getViewer()]);
   const site = toSite(settings);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <html lang="en" data-accent={site.accentColor}>
       <body>
+        <Starfield />
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <Header site={site} viewer={viewer} />
+        <MainHeader viewer={viewer} nonce={nonce} />
         <main id="main" className="page">
-          <div className="container">{children}</div>
+          <div className="container">
+            <SectionTabs signedIn={viewer !== null} isOwner={viewer?.isOwner ?? false} />
+            {children}
+          </div>
         </main>
-        <Footer siteName={site.siteName} />
+        <MainFooter year={new Date().getFullYear()} />
       </body>
     </html>
   );

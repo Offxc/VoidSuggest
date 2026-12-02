@@ -127,6 +127,8 @@ export interface ViewerDto {
   isOwner: boolean;
   /** Null when allowed to submit, vote and comment. */
   participationMessage: string | null;
+  /** Why not, e.g. "not_member" (shown as "Join our Discord to continue"). */
+  participationCode: string | null;
   unreadNotices: number;
   budget: VoteBudgetDto | null;
 }

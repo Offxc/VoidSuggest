@@ -1,3 +1,4 @@
+import { withBase } from "@/shared/base";
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -97,6 +98,8 @@ export default async function SuggestionPage({ params }: { params: Promise<{ id:
                 open={detail.status.votingOpen}
                 eligible={eligible}
                 signedIn={viewer !== null}
+                needsJoin={viewer?.participationCode === "not_member"}
+                inviteUrl={site.discordInviteUrl}
                 remaining={viewer?.budget?.remaining ?? null}
                 loginHref={loginUrl(here)}
                 large
@@ -177,7 +180,7 @@ export default async function SuggestionPage({ params }: { params: Promise<{ id:
                 </div>
               ) : viewer === null ? (
                 <p>
-                  <a href={loginUrl(here)}>Sign in</a> to join the conversation.
+                  <a href={withBase(loginUrl(here))}>Sign in</a> to join the conversation.
                 </p>
               ) : eligible ? (
                 <CommentForm publicId={detail.publicId} />

@@ -1,3 +1,4 @@
+import { withBase } from "../shared/base";
 import type { Guideline, GuidelineType } from "../../generated/prisma/client";
 import { COLOR_KEYS, ICON_KEYS, type ColorKey, type IconKey } from "../shared/constants";
 import type {
@@ -145,7 +146,7 @@ export function toDetail(
     // The reason for a rejection is for the person it concerns, not the public.
     rejectionReason: isAuthor || viewer?.isOwner ? row.rejectionReason : null,
     viewerIsAuthor: isAuthor,
-    images: row.images.map((i) => ({ id: i.id, url: imageUrl(i.id), width: i.width, height: i.height })),
+    images: row.images.map((i) => ({ id: i.id, url: withBase(imageUrl(i.id)), width: i.width, height: i.height })),
     timeline: row.timeline.map((t) => ({
       id: t.id,
       kind: t.kind,

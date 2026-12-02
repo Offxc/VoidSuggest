@@ -17,8 +17,10 @@ import {
 } from "@/server/session";
 import { signInWithDiscordId } from "@/server/signin";
 
-function redirect(path: string, cookies: string[]): Response {
-  const headers = new Headers({ Location: new URL(path, getEnv().siteOrigin).toString() });
+/** `path` is a page of this app; `sitePath` is one elsewhere on the same address. */
+function redirect(path: string, cookies: string[], sitePath?: string): Response {
+  const env = getEnv();
+  const headers = new Headers({ Location: new URL(sitePath ?? `${env.basePath}${path}`, env.siteOrigin).toString() });
   for (const c of cookies) headers.append("Set-Cookie", c);
   return new Response(null, { status: 302, headers });
 }
@@ -33,11 +35,17 @@ export const GET = defineApi({
   }),
   handler: async ({ req, query }) => {
     const clearOAuth = clearCookieHeader(oauthCookieName());
-    const fail = (reason: string) => redirect(`/login?error=${reason}`, [clearOAuth]);
+    const saved = await verifyOAuthState(readCookie(req.headers, oauthCookieName()) ?? "");
+    // Someone who started on the main site goes back there, told what went wrong.
+    const fail = (reason: string) => {
+      if (!saved?.back) return redirect(`/login?error=${reason}`, [clearOAuth]);
+      const target = new URL(saved.back, getEnv().siteOrigin);
+      target.searchParams.set("signin", reason);
+      return redirect("/", [clearOAuth], `${target.pathname}${target.search}`);
+    };
 
     if (query.error) return fail("cancelled");
 
-    const saved = await verifyOAuthState(readCookie(req.headers, oauthCookieName()) ?? "");
     if (!saved || !query.state || !query.code || !safeEqual(saved.state, query.state)) {
       await audit({ action: "auth.signin", outcome: "FAILURE", details: { reason: "state_mismatch" }, request: req });
       return fail("state");
@@ -55,7 +63,7 @@ export const GET = defineApi({
           details: { reason: result.reason },
           request: req,
         });
-        return fail(result.reason === "blocked" ? "denied" : "not_member");
+        return fail("denied");
       }
 
       if (result.claimedOwnership) {
@@ -64,7 +72,7 @@ export const GET = defineApi({
       await audit({ action: "auth.signin", actor: result.user, request: req });
 
       const session = cookieHeader(sessionCookieName(), await signSessionToken(result.user), SESSION_TTL_SECONDS);
-      return redirect(safeReturnTo(saved.returnTo), [clearOAuth, session]);
+      return redirect(safeReturnTo(saved.returnTo), [clearOAuth, session], saved.back);
     } catch (err) {
       await audit({
         action: "auth.signin",

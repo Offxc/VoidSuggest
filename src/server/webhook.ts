@@ -39,13 +39,13 @@ async function deliver(kind: "pending" | "status", embed: WebhookEmbed): Promise
 }
 
 function link(publicId: string): string {
-  return `${getEnv().siteOrigin}/s/${publicId}`;
+  return `${getEnv().siteBase}/s/${publicId}`;
 }
 
 export function announcePending(s: { publicId: string; title: string; body: string; authorName: string; typeName: string | null }): Promise<void> {
   return deliver("pending", {
     title: "New suggestion waiting for approval",
-    url: `${getEnv().siteOrigin}/admin`,
+    url: `${getEnv().siteBase}/admin`,
     description: `**${plain(s.title, 120)}**\n${plain(s.body, 300)}`,
     color: PURPLE,
     fields: [

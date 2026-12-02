@@ -1,3 +1,4 @@
+import { withBase } from "@/shared/base";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDateTime } from "@/shared/format";
@@ -28,7 +29,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
           <h1 className="page-title">Audit log</h1>
           <p>Sign-ins, moderation and settings changes. It can only be added to, never edited or deleted from inside the app.</p>
         </div>
-        <a className="btn btn-ghost btn-sm" href={`/api/admin/audit/export?${filters.toString()}`}>Export CSV</a>
+        <a className="btn btn-ghost btn-sm" href={withBase(`/api/admin/audit/export?${filters.toString()}`)}>Export CSV</a>
       </div>
 
       <form className="toolbar" method="get" role="search">
