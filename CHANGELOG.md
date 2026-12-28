@@ -4,6 +4,11 @@ The version is in `package.json` and shown in the site footer. Bump it with ever
 for a fix, a minor for a feature or visible change. A change to the database schema ships with a
 migration and is called out here.
 
+## 0.5.0
+
+A new look for the board when it is part of a bigger site, matching that site's redesign: full-width header,
+squarer panels, new colours and footer. **No database changes.**
+
 ## 0.4.0
 
 The board can now be part of a bigger site: served from a folder (such as `/suggestions`) with that

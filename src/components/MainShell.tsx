@@ -45,6 +45,7 @@ const FALLBACK: SiteConfig = {
     { label: "Vote", href: "/vote/" },
     { label: "Players", href: "/players/" },
     { label: "Market", href: "/market/" },
+    { label: "Tools", href: "/tools/" },
     { label: "Events", href: "/events/" },
     { label: "Suggestions", href: BASE_PATH || "/" },
   ],
@@ -429,9 +430,6 @@ export function Starfield() {
     };
   }, []);
   return (
-    <>
-      <canvas ref={ref} id="void-bg" aria-hidden="true" />
-      <div className="bg-glow" aria-hidden="true" />
-    </>
+    <canvas ref={ref} id="void-bg" aria-hidden="true" />
   );
 }
