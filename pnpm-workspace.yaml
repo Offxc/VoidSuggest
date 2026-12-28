@@ -26,3 +26,6 @@ overrides:
   # minimatch 7 to 11.0.7 has published denial-of-service advisories (reaches us
   # through the lint tools only).
   "minimatch@>=7 <11.0.8": ">=11.0.8 <12"
+  # mysql2 before 3.25.0 has a published SQL injection advisory. Only Prisma's command-line tools pull it
+  # in (this app uses PostgreSQL), but take the patched release so the dependency audit stays clean.
+  mysql2: "3.25.0"
