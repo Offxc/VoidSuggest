@@ -29,3 +29,8 @@ overrides:
   # mysql2 before 3.25.0 has a published SQL injection advisory. Only Prisma's command-line tools pull it
   # in (this app uses PostgreSQL), but take the patched release so the dependency audit stays clean.
   mysql2: "3.25.0"
+  # vite 7.0.0 to 7.3.7 lets anyone who can reach its development server run code (reaches us through the tests only).
+  "vite@>=7 <7.3.8": ">=7.3.8 <8"
+  # semver before 6.3.2 and 7.8.6 has a published denial-of-service advisory.
+  "semver@>=6 <6.3.2": ">=6.3.2 <7"
+  "semver@>=7 <7.8.6": ">=7.8.6 <8"
