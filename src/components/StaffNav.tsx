@@ -6,10 +6,11 @@
  * under Suggestions. That app draws the same sidebar on its pages (its StaffNav
  * and globals.css): change both.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BASE_PATH } from "@/shared/base";
+import { APP_VERSION } from "@/shared/version";
 import { useStaffPanel, type StaffGroup, type StaffLink } from "./staff";
 
 const PART_OF_SITE = BASE_PATH !== "";
@@ -138,6 +139,34 @@ const ICON_PATHS: Record<string, React.ReactNode> = {
   ),
 };
 
+const SCROLL_KEY = "staff-nav-scroll";
+
+/** Puts the menu back where it was, makes sure the current page can be seen, and remembers from then on. */
+function keepPlace(list: HTMLElement): () => void {
+  const save = () => {
+    try {
+      sessionStorage.setItem(SCROLL_KEY, String(list.scrollTop));
+    } catch {
+      /* no storage: it just starts at the top */
+    }
+  };
+  try {
+    list.scrollTop = Number(sessionStorage.getItem(SCROLL_KEY)) || 0;
+  } catch {
+    /* as above */
+  }
+  const here = list.querySelector('[aria-current="page"]');
+  if (here) {
+    const box = list.getBoundingClientRect();
+    const item = here.getBoundingClientRect();
+    if (item.top < box.top) list.scrollTop -= box.top - item.top;
+    else if (item.bottom > box.bottom) list.scrollTop += item.bottom - box.bottom;
+  }
+  save();
+  list.addEventListener("scroll", save, { passive: true });
+  return () => list.removeEventListener("scroll", save);
+}
+
 function Icon({ children, size = 18 }: { children: React.ReactNode; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -171,6 +200,12 @@ export function StaffNav({ viewerId, pending }: { viewerId: string; pending: num
   const [openOn, setOpenOn] = useState<string | null>(null);
   const open = openOn === pathname;
   const panel = useStaffPanel(PART_OF_SITE ? viewerId : null);
+
+  // The menu is longer than many screens, and moving between this app and the ban
+  // appeals app loads a new page: keep its place. Not before their pages are in it.
+  const list = useRef<HTMLDivElement>(null);
+  const filled = !PART_OF_SITE || panel !== null;
+  useEffect(() => (filled && list.current ? keepPlace(list.current) : undefined), [filled]);
 
   const board: BoardLink[] = [
     { href: "/admin", label: "Queue", icon: "queue", exact: true, badge: pending },
@@ -228,7 +263,7 @@ export function StaffNav({ viewerId, pending }: { viewerId: string; pending: num
           </button>
         </div>
 
-        <div className="staff-nav-links">
+        <div className="staff-nav-links" ref={list}>
           {theirs.slice(0, split).map(group)}
           <div className="staff-nav-group">
             <div className="staff-nav-label">Suggestions</div>
@@ -237,7 +272,7 @@ export function StaffNav({ viewerId, pending }: { viewerId: string; pending: num
                 <Link href={l.href} className="staff-nav-link" aria-current={isHere(l) ? (l.under ? "true" : "page") : undefined}>
                   {inside(l.icon, l.label, l.badge)}
                 </Link>
-                {l.under && isHere(l) && (
+                {l.under && (
                   <div className="staff-nav-under">
                     {l.under.map((u) => (
                       <Link key={u.href} href={u.href} className="staff-nav-link" aria-current={pathname === u.href ? "page" : undefined}>
@@ -255,6 +290,7 @@ export function StaffNav({ viewerId, pending }: { viewerId: string; pending: num
             )}
           </div>
           {theirs.slice(split).map(group)}
+          <div className="staff-nav-version">VoidSuggest v{APP_VERSION}</div>
         </div>
       </nav>
     </>

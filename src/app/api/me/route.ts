@@ -2,6 +2,7 @@ import { avatarUrl, fetchGuildMember } from "@/server/discord";
 import { defineApi } from "@/server/http";
 import { applyMembership } from "@/server/identity";
 import { unreadCount } from "@/server/notices";
+import { countPending } from "@/server/queries";
 import { readCookie, sessionCookieName, userFromToken } from "@/server/session";
 
 /** How old the stored membership may be before someone not (yet) a member is looked up again. */
@@ -30,6 +31,8 @@ export const GET = defineApi({
       isMember: user.isMember,
       inServer: user.isMember || (user.joinedGuildAt !== null && user.leftGuildAt === null),
       unread: await unreadCount(user.id),
+      // For the owner's staff sidebar, which the other app on this address draws too.
+      ...(user.isOwner ? { pending: await countPending() } : {}),
     };
   },
 });

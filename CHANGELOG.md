@@ -4,6 +4,12 @@ The version is in `package.json` and shown in the site footer. Bump it with ever
 for a fix, a minor for a feature or visible change. A change to the database schema ships with a
 migration and is called out here.
 
+## 0.5.3
+
+- The admin sidebar always shows the board settings pages, not only while you are in them, and keeps its scroll
+  position from page to page.
+- `/api/me` tells the owner how many suggestions are waiting, for VoidBans 0.13.1's sidebar.
+
 ## 0.5.2
 
 - The admin pages have a sidebar again. As part of another website it is the same one as on the ban appeals app's

@@ -10,7 +10,7 @@ import { getEnv, resetEnvForTests } from "@/server/env";
 import { oauthCookieName, safeBack, sessionCookieName, userFromToken } from "@/server/session";
 import { signInWithDiscordId } from "@/server/signin";
 import { resetRateLimitsForTests } from "@/server/rate-limit";
-import { call, configureSite, makeApproved, makeUser, resetDb } from "./helpers/db";
+import { call, configureSite, makeApproved, makePending, makeUser, resetDb } from "./helpers/db";
 import { MEMBER_ROLE, MockDiscord } from "./helpers/mock-discord";
 
 /** The board as part of the main site: served from a folder, one sign-in shared with the store. */
@@ -107,7 +107,9 @@ describe("who am I", () => {
   it("tells the owner from a member, and says who is in the server", async () => {
     await signInWithDiscordId(OWNER_ID);
     const owner = (await signIn(OWNER_ID)).user;
-    expect((await call(meGET, { path: "/api/me", user: owner })).json).toMatchObject({ isOwner: true });
+    expect((await call(meGET, { path: "/api/me", user: owner })).json).toMatchObject({ isOwner: true, pending: 0 });
+    await makePending(owner!);
+    expect((await call(meGET, { path: "/api/me", user: owner })).json).toMatchObject({ pending: 1 });
     const member = (await signIn(MEMBER_ID)).user;
     const me = (await call(meGET, { path: "/api/me", user: member })).json;
     expect(me).toMatchObject({ isOwner: false, isMember: true, inServer: true, unread: 0 });
