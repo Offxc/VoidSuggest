@@ -91,7 +91,8 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
   const unlimited = v.voteSlots === null;
 
   return (
-    <form onSubmit={save} className="stack-lg">
+    <form onSubmit={save}>
+      <div className="settings-columns">
       <section className="panel settings-section" aria-labelledby="s-site">
         <h2 id="s-site">Site</h2>
         <p className="hint">How the site presents itself.</p>
@@ -204,8 +205,9 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
           </select>
         </div>
       </section>
+      </div>
 
-      <div className="row">
+      <div className="row settings-save">
         <button type="submit" className={`btn ${busy ? "is-busy" : ""}`} disabled={!dirty || busy}>
           Save settings
         </button>

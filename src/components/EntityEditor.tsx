@@ -166,6 +166,8 @@ export function EntityEditor({ noun, base, items, blank, fields, max, titleKey }
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [orderError, setOrderError] = useState<string | null>(null);
+  // Held here because a saved row is redrawn from scratch.
+  const [openId, setOpenId] = useState<string | null>(null);
   const refresh = () => startTransition(() => router.refresh());
 
   async function move(index: number, direction: -1 | 1) {
@@ -197,6 +199,8 @@ export function EntityEditor({ noun, base, items, blank, fields, max, titleKey }
             titleKey={titleKey}
             note={row.note ?? null}
             deleteBlock={row.deleteBlock ?? null}
+            isOpen={openId === row.id}
+            onToggle={() => setOpenId((id) => (id === row.id ? null : row.id))}
             isFirst={index === 0}
             isLast={index === items.length - 1}
             onMove={(d) => move(index, d)}
@@ -222,6 +226,8 @@ function Row(props: {
   titleKey: string;
   note: string | null;
   deleteBlock: string | null;
+  isOpen: boolean;
+  onToggle: () => void;
   isFirst: boolean;
   isLast: boolean;
   onMove: (d: -1 | 1) => void;
@@ -255,33 +261,43 @@ function Row(props: {
 
   return (
     <div className="editor-row">
-      <div className="row-between">
-        <strong>{String(row[titleKey])}</strong>
+      <div className="editor-head">
+        <button type="button" className="editor-open" aria-expanded={props.isOpen} onClick={props.onToggle}>
+          <Icon name="down" />
+          {typeof row.color === "string" && <span className={`editor-tone tone-${row.color}`} aria-hidden="true" />}
+          {String(row[titleKey])}
+        </button>
         <span className="row">
           {note && <span className="dim small">{note}</span>}
           <button type="button" className="btn btn-quiet" onClick={() => props.onMove(-1)} disabled={props.isFirst} aria-label={`Move ${String(row[titleKey])} up`}>
-            <Icon name="up" />
+            <span className="editor-move-up">
+              <Icon name="down" />
+            </span>
           </button>
           <button type="button" className="btn btn-quiet" onClick={() => props.onMove(1)} disabled={props.isLast} aria-label={`Move ${String(row[titleKey])} down`}>
             <Icon name="down" />
           </button>
         </span>
       </div>
-      <Fields fields={fields} draft={draft} set={(k, v) => setDraft((d) => ({ ...d, [k]: v }))} idPrefix={prefix} />
-      <div className="actions">
-        <button type="button" className="btn btn-sm" onClick={save} disabled={!dirty || busy}>
-          Save
-        </button>
-        <button type="button" className="btn btn-danger btn-sm" onClick={remove} disabled={busy || Boolean(deleteBlock)} title={deleteBlock ?? undefined}>
-          Delete
-        </button>
-        {deleteBlock && <span className="dim small">{deleteBlock}</span>}
-        {message && (
-          <span role="status" className={`status-msg ${message.tone}`}>
-            {message.text}
-          </span>
-        )}
-      </div>
+      {props.isOpen && (
+        <div className="editor-body">
+          <Fields fields={fields} draft={draft} set={(k, v) => setDraft((d) => ({ ...d, [k]: v }))} idPrefix={prefix} />
+          <div className="actions">
+            <button type="button" className="btn btn-sm" onClick={save} disabled={!dirty || busy}>
+              Save
+            </button>
+            <button type="button" className="btn btn-danger btn-sm" onClick={remove} disabled={busy || Boolean(deleteBlock)} title={deleteBlock ?? undefined}>
+              Delete
+            </button>
+            {deleteBlock && <span className="dim small">{deleteBlock}</span>}
+            {message && (
+              <span role="status" className={`status-msg ${message.tone}`}>
+                {message.text}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

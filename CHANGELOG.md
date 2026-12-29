@@ -4,6 +4,13 @@ The version is in `package.json` and shown in the site footer. Bump it with ever
 for a fix, a minor for a feature or visible change. A change to the database schema ships with a
 migration and is called out here.
 
+## 0.5.1
+
+- As part of another website: the account menu has one "Staff panel" link instead of "Admin", and the admin pages
+  carry the same row of staff tabs as the ban appeals app (which it is asked for), with their own pages under it.
+- Admin pages are much shorter. Statuses, types, tags and guidelines open one at a time.
+- The admin page called "Audit log" is now "Activity".
+
 ## 0.5.0
 
 A new look for the board when it is part of a bigger site, matching that site's redesign: full-width header,

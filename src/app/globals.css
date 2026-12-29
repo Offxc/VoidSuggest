@@ -709,17 +709,45 @@ a.pill:hover { border-color: var(--tone-hi); }
 .auth-card p { color: var(--muted); margin-bottom: 20px; }
 
 /* ── Admin ────────────────────────────────────────────────────────────── */
-.admin-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
-.admin-nav { position: sticky; top: 92px; display: flex; flex-direction: column; gap: 2px; }
-.admin-nav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; border-radius: var(--r-sm); color: var(--muted); text-decoration: none; font-weight: 600; font-size: 14px; }
+/* The staff panel's tab row: the same as on the ban appeals app's staff pages
+   (its globals.css), in the same place. Change both. */
+.staff-tabs { display: flex; gap: 6px; margin: 0 0 14px; padding-bottom: 3px; overflow-x: auto; scrollbar-width: thin; }
+.staff-tabs a { flex: none; padding: 7px 12px; border: 1px solid #27252f; border-radius: 4px; background: #141319; color: #aeabbb; font-size: 13.5px; font-weight: 600; line-height: 1.3; text-decoration: none; white-space: nowrap; }
+.staff-tabs a:hover { color: #eeecf3; border-color: rgba(165, 143, 246, 0.5); }
+.staff-tabs a[aria-current="page"] { background: rgba(129, 100, 227, 0.14); border-color: rgba(165, 143, 246, 0.5); color: #eeecf3; }
+.page:has(.admin-area) { padding-top: 87px; }
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; margin-bottom: 20px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.admin-nav a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--r-sm); color: var(--muted); text-decoration: none; font-weight: 600; font-size: 13.5px; white-space: nowrap; }
 .admin-nav a:hover { background: var(--panel-3); color: var(--text); }
 .admin-nav a[aria-current="page"] { background: var(--accent-tint); color: var(--text); }
-.admin-nav .group { margin: 14px 12px 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
+.admin-nav .group { margin: 0 6px 0 12px; padding-left: 14px; border-left: 1px solid var(--line-2); font-size: 13px; color: var(--dim); }
+.admin-area .page-head { margin-bottom: 16px; }
+.admin-area .page-title { font-size: 36px; line-height: 1; text-shadow: 0 3px 0 var(--extrude); }
+.admin-area .page-head p { margin-top: 6px; max-width: 720px; font-size: 13.5px; }
+.admin-area .stack-lg > * + * { margin-top: 14px; }
+/* Admin controls are a size down from the public board's. */
+.admin-area .panel.settings-section { padding: 14px 16px; margin: 0; }
+.admin-area .settings-section > h2 { font-size: 14.5px; margin-bottom: 2px; }
+.admin-area .settings-section > .hint { margin-bottom: 10px; font-size: 12.5px; }
+.admin-area .field { gap: 4px; margin-bottom: 10px; }
+.admin-area .field > label, .admin-area .field-label { font-size: 13px; }
+.admin-area .hint { font-size: 12.5px; }
+.admin-area .input, .admin-area .textarea, .admin-area .select { max-width: 420px; padding: 6px 10px; font-size: 13.5px; }
+.admin-area .textarea { max-width: 640px; min-height: 68px; }
+.admin-area input[type="number"] { max-width: 100px; }
+.admin-area input[type="checkbox"], .admin-area input[type="radio"] { width: 14px; height: 14px; }
+.admin-area .toggle-row { padding: 8px 0; gap: 12px; font-size: 13.5px; }
+.admin-area .toggle-row p { font-size: 12.5px; }
+.admin-area .swatches { gap: 5px; }
+.admin-area .swatch { width: 20px; height: 20px; }
+.admin-area .swatch span { border-radius: 4px; box-shadow: 0 2px 0 var(--tone-ledge); }
+.settings-columns { columns: 2; column-gap: 14px; }
+.admin-area .settings-columns > .settings-section { break-inside: avoid; margin-bottom: 14px; }
+.settings-save { margin-top: 2px; }
 @media (max-width: 860px) {
-  .admin-shell { grid-template-columns: 1fr; gap: 16px; }
-  .admin-nav { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
-  .admin-nav a { white-space: nowrap; }
-  .admin-nav .group { display: none; }
+  .settings-columns { columns: 1; }
+  .admin-area .input, .admin-area .textarea, .admin-area .select { max-width: 100%; }
+  .admin-area input[type="number"] { max-width: 100px; }
 }
 .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
 .stat { padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); }
@@ -738,9 +766,17 @@ a.pill:hover { border-color: var(--tone-hi); }
 .settings-section > h2 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
 .settings-section > .hint { margin-bottom: 18px; }
 
-.editor-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
-.editor-row { padding: 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); }
-.editor-row .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+.editor-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.editor-row { padding: 10px 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); }
+.editor-row .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.editor-row .editor-open { display: inline-flex; flex: 1; align-items: center; gap: 10px; min-width: 160px; padding: 2px 0; border: 0; background: none; color: var(--text); font: inherit; font-weight: 700; font-size: 14px; text-align: left; cursor: pointer; }
+.editor-row .editor-open .icon { width: 14px; height: 14px; color: var(--dim); transform: rotate(-90deg); transition: transform 0.12s; }
+.editor-row .editor-open[aria-expanded="true"] .icon { transform: none; }
+.editor-row .editor-tone { width: 10px; height: 10px; flex: none; border-radius: 2px; background: var(--tone); }
+.editor-row .editor-head .btn { padding: 4px 8px; }
+.editor-row .editor-move-up { display: inline-flex; transform: rotate(180deg); }
+.editor-row .editor-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.editor-row .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; align-items: start; }
 .editor-row .field { margin-bottom: 0; }
 .editor-row .switches { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 12px; }
 .editor-row .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }

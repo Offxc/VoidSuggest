@@ -14,6 +14,7 @@ import type { ViewerDto } from "@/shared/types";
 import { BASE_PATH, withBase } from "@/shared/base";
 import { APP_VERSION } from "@/shared/version";
 import { api } from "./api-client";
+import { useStaffPanel } from "./staff";
 import { DiscordMark } from "./icons";
 
 interface NavEntry {
@@ -94,8 +95,10 @@ const External = () => (
 );
 
 function NavLink({ n }: { n: NavEntry }) {
+  // The admin pages are part of the staff panel, not of the Suggestions tab.
+  const inStaffPanel = usePathname().startsWith("/admin") && PART_OF_SITE;
   return (
-    <a href={safeHref(n.href)} aria-current={isHere(n) ? "page" : undefined} {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+    <a href={safeHref(n.href)} aria-current={isHere(n) && !inStaffPanel ? "page" : undefined} {...(n.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
       {n.label}
       {n.external && <External />}
     </a>
@@ -159,6 +162,7 @@ const useCartCount = (): number => useSyncExternalStore(subscribeStorage, savedC
 
 function Account({ viewer }: { viewer: ViewerDto | null }) {
   const pathname = usePathname();
+  const panel = useStaffPanel(PART_OF_SITE && viewer ? viewer.id : null);
   if (!viewer) {
     const returnTo = pathname && pathname !== "/" && pathname !== "/login" ? `?returnTo=${encodeURIComponent(pathname)}` : "";
     return (
@@ -180,8 +184,9 @@ function Account({ viewer }: { viewer: ViewerDto | null }) {
         </>
       }
     >
+      {/* One way in for everyone: the main site and the staff panel offer the same single link. */}
+      {panel?.staff ? <a href="/bans/staff">Staff panel</a> : viewer.isOwner && <Link href="/admin">{PART_OF_SITE ? "Staff panel" : "Admin"}</Link>}
       <Link href="/me">My Suggestions</Link>
-      {viewer.isOwner && <Link href="/admin">Admin</Link>}
       <button
         type="button"
         onClick={async () => {
