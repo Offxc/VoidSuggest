@@ -1,4 +1,4 @@
-import { withBase } from "@/shared/base";
+import { BASE_PATH, withBase } from "@/shared/base";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { DiscordMark } from "@/components/icons";
@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="auth-wrap">
       <div className="auth-card">
-        {site.siteName === DEFAULT_SITE_NAME && <img className="auth-logo" src={withBase("/logo.png")} alt="" width={600} height={358} />}
+        {site.siteName === DEFAULT_SITE_NAME && <img className="auth-logo" src={BASE_PATH ? "/assets/img/logo-180.png" : "/logo.png"} alt="" />}
         <h1>Sign in</h1>
         <p>
           Anyone can browse the board. Sign in with Discord to suggest ideas, vote and comment. You'll need to be in our Discord server to take part.

@@ -8,7 +8,7 @@ import "@fontsource/jersey-10/latin-400.css";
 import "./globals.css";
 import { MainFooter, MainHeader, Starfield } from "@/components/MainShell";
 import { SectionTabs } from "@/components/SectionTabs";
-import { withBase } from "@/shared/base";
+import { BASE_PATH, withBase } from "@/shared/base";
 import { headers } from "next/headers";
 import { toSite } from "@/server/dto";
 import { getViewer } from "@/server/current";
@@ -28,6 +28,16 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: settings.siteName, template: `%s · ${settings.siteName}` },
     description,
     robots: { index: true, follow: true },
+    // Part of a bigger site, the browser tab keeps that site's icon on these pages too.
+    icons: BASE_PATH
+      ? {
+          icon: [
+            { url: "/favicon.ico", sizes: "48x48" },
+            { url: "/assets/img/favicon-32.png", type: "image/png", sizes: "32x32" },
+          ],
+          apple: "/assets/img/apple-touch-icon.png",
+        }
+      : { icon: withBase("/icon.png"), apple: withBase("/apple-icon.png") },
     openGraph: {
       type: "website",
       siteName: settings.siteName,

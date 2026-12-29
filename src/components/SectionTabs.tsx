@@ -7,16 +7,16 @@ import { BASE_PATH } from "@/shared/base";
 /** The pages of the suggestion board, as a second row under the site's header. */
 export function SectionTabs({ signedIn, isOwner }: { signedIn: boolean; isOwner: boolean }) {
   const pathname = usePathname();
-  // As part of the main site, the admin pages are a tab of the staff panel (reached from
-  // the account menu), so the board's own row is neither shown there nor links to them.
+  // The admin pages have their own sidebar. As part of the main site they belong to the
+  // staff panel (reached from the account menu), so this row doesn't link to them either.
   const partOfSite = BASE_PATH !== "";
-  if (partOfSite && pathname.startsWith("/admin")) return null;
+  if (pathname.startsWith("/admin")) return null;
   const tabs = [
     { href: "/", label: "Board", here: pathname === "/" || pathname.startsWith("/s/") || pathname === "/new" },
     { href: "/roadmap", label: "Roadmap", here: pathname === "/roadmap" },
     { href: "/guidelines", label: "Guidelines", here: pathname === "/guidelines" },
     ...(signedIn ? [{ href: "/me", label: "My suggestions", here: pathname === "/me" }] : []),
-    ...(isOwner && !partOfSite ? [{ href: "/admin", label: "Admin", here: pathname.startsWith("/admin") }] : []),
+    ...(isOwner && !partOfSite ? [{ href: "/admin", label: "Admin", here: false }] : []),
   ];
   return (
     <nav className="subtabs" aria-label="Suggestions section">

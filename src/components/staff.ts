@@ -2,33 +2,46 @@
 
 /**
  * The staff panel belongs to the ban appeals app on the same address. It is
- * asked whether the signed-in person is staff and which of its pages they may
- * open, so every part of the site offers the same way in. If it can't be asked
+ * asked whether the signed-in person is staff and what is in their sidebar, so
+ * every part of the site offers the same way in. If it can't be asked
  * (not installed, or down), nobody is treated as staff.
  */
 import { useEffect, useSyncExternalStore } from "react";
 
-export interface StaffTab {
+export interface StaffLink {
   href: string;
   label: string;
+  /** Which drawing StaffNav puts beside it. */
+  icon: string;
+  /** How many things there are waiting on staff. */
+  badge?: number;
+}
+export interface StaffGroup {
+  label: string;
+  items: StaffLink[];
 }
 export interface StaffPanel {
   staff: boolean;
-  tabs: StaffTab[];
+  menu: StaffGroup[];
 }
 
-const NONE: StaffPanel = { staff: false, tabs: [] };
-const STORE = "staff-panel:";
+const NONE: StaffPanel = { staff: false, menu: [] };
+const STORE = "staff-menu:";
+
+const list = (value: unknown): Record<string, unknown>[] => (Array.isArray(value) ? value.filter((v) => v && typeof v === "object") : []);
 
 /** The other app's answer is treated as untrusted: only links to this same address are kept. */
 function parse(body: unknown): StaffPanel {
-  const data = (body ?? {}) as { staff?: unknown; tabs?: unknown };
+  const data = (body ?? {}) as { staff?: unknown; menu?: unknown };
   if (data.staff !== true) return NONE;
-  const tabs = Array.isArray(data.tabs) ? (data.tabs as Partial<StaffTab>[]) : [];
-  return {
-    staff: true,
-    tabs: tabs.flatMap((t) => (typeof t?.href === "string" && /^\/(?!\/)/.test(t.href) && typeof t.label === "string" ? [{ href: t.href, label: t.label }] : [])),
-  };
+  const menu = list(data.menu).flatMap((group) => {
+    const items = list(group.items).flatMap(({ href, label, icon, badge }) => {
+      if (typeof href !== "string" || !/^\/(?![/\\])/.test(href) || typeof label !== "string") return [];
+      return [{ href, label, icon: typeof icon === "string" ? icon : "", ...(typeof badge === "number" && badge > 0 ? { badge } : {}) }];
+    });
+    return items.length && typeof group.label === "string" ? [{ label: group.label, items }] : [];
+  });
+  return { staff: true, menu };
 }
 
 /** The answers so far, by signed-in person. */

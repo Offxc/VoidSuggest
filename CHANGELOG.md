@@ -4,6 +4,14 @@ The version is in `package.json` and shown in the site footer. Bump it with ever
 for a fix, a minor for a feature or visible change. A change to the database schema ships with a
 migration and is called out here.
 
+## 0.5.2
+
+- The admin pages have a sidebar again. As part of another website it is the same one as on the ban appeals app's
+  staff pages, with this board's pages under Suggestions, and a one-line footer replaces the large one. Needs
+  VoidBans 0.13.0 for the rest of the sidebar.
+- As part of another website, the browser icon is that website's. Running on its own, the icons moved from
+  `src/app/` to `public/`: replace them there if you use your own.
+
 ## 0.5.1
 
 - As part of another website: the account menu has one "Staff panel" link instead of "Admin", and the admin pages

@@ -126,8 +126,10 @@ artwork, replace these files and rebuild:
 | --- | --- | --- |
 | `public/logo.png` | Header and sign-in page | transparent PNG, about 600 px wide |
 | `public/og.png` | Link previews | 1200 × 630 |
-| `src/app/icon.png` | Browser tab icon | square, 512 × 512 |
-| `src/app/apple-icon.png` | iOS home screen | square, 180 × 180, opaque |
+| `public/icon.png` | Browser tab icon | square, 512 × 512 |
+| `public/apple-icon.png` | iOS home screen | square, 180 × 180, opaque |
+
+Served from a folder of another website (`BASE_PATH`), the board uses that site's icon and logo instead.
 
 ### 4. Discord board (optional)
 
